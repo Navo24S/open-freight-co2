@@ -1,0 +1,79 @@
+{
+  "brand": "Open Freight CO2 Assistant",
+  "networks": [
+    {
+      "name": "open_freight_co2",
+      "front_man": "freight_co2_assistant",
+      "hocon": "./open_freight_co2.network.json",
+      "description": "Get a sourced CO2e estimate for a freight shipment, compare shipments side by side, and see where each number comes from.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Compare one tonne from China to Germany: by air 9,000 km, or by sea as part load 20,000 km.",
+        "Where does the air number come from?",
+        "Ten tonnes by truck from Germany to Poland.",
+        "Can you sell me an offset for this shipment?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls no other site. Other sites may call its shared read-only actions through the bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "open_freight_co2",
+    "front_man": "freight_co2_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#113EC9"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "open_freight_co2",
+        "front_man": "freight_co2_assistant",
+        "aliases": [
+          "open_freight_co2",
+          "freight_co2_assistant"
+        ],
+        "url": "open_freight_co2"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "calculate_co2e",
+      "get_page_state",
+      "get_method",
+      "add_to_comparison",
+      "clear_comparison"
+    ]
+  }
+}

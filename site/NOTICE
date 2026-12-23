@@ -1,0 +1,14 @@
+Open Freight CO2
+Copyright 2026 Navo
+
+Default emission intensities in engine/factors.json are taken from the
+GLEC Framework v3.2, Smart Freight Centre, October 2025. They remain the work of
+Smart Freight Centre and are cited per table. This project is not affiliated with or
+endorsed by Smart Freight Centre.
+
+The runtime/ folder is an unchanged copy of the browser runtime from
+https://github.com/cognizant-ai-labs/agentic-web (skills/agentify-website/runtime).
+Its licence is in runtime/LICENSE.txt. Parts of site.js, styles.css, the bridge and
+the tests are based on templates from the same project.
+
+The licence does not cover the Navo name or logo (assets/navo-wordmark.svg).

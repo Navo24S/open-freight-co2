@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open Freight CO2: a freight CO2e figure you can check</title>
+    <meta name="description" content="Describe a freight shipment and get a CO2e estimate with its formula and cited source. Open formulas for sea, air, road and rail.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#calculator">Skip to the calculator</a>
+    <header class="top">
+      <div class="brand">
+        <img class="wordmark" src="assets/navo-wordmark.svg" alt="Navo">
+        <span class="product">Open Freight CO2</span>
+      </div>
+      <nav aria-label="Page">
+        <a href="#assistant">Assistant</a>
+        <a href="#method">Method</a>
+        <a href="#factors">Factors</a>
+        <a href="https://github.com/Navo24S/open-freight-co2">Code</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1 class="page-title">A freight CO2e figure you can check</h1>
+        <p class="lead">Fill in the form or describe the shipment in plain words. Open formulas do the calculation, not the AI model, and every result shows its factor and source.</p>
+        <p class="intro-note">Results are estimates from default values, not verified carrier figures.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="tools">
+          <div class="pair">
+            <section class="card" aria-labelledby="calculator-heading">
+              <h2 id="calculator-heading" class="section-title">Calculator</h2>
+              <form id="calculator" novalidate>
+                <fieldset class="seg">
+                  <legend class="field-label">Transport</legend>
+                  <div class="seg-control">
+                    <label class="seg-option"><input type="radio" name="mode" id="mode-sea" value="Sea" checked><span>Sea</span></label>
+                    <label class="seg-option"><input type="radio" name="mode" id="mode-air" value="Air"><span>Air</span></label>
+                    <label class="seg-option"><input type="radio" name="mode" id="mode-road" value="Road"><span>Road</span></label>
+                    <label class="seg-option"><input type="radio" name="mode" id="mode-rail" value="Rail"><span>Rail</span></label>
+                  </div>
+                </fieldset>
+                <div class="field wide">
+                  <label class="field-label" for="type">Shipping type</label>
+                  <select class="mini-select" id="type"></select>
+                </div>
+                <div class="field" id="field-unit">
+                  <label class="field-label" for="unit" id="unit-label">Container</label>
+                  <select class="mini-select" id="unit"></select>
+                </div>
+                <div class="field" id="field-units">
+                  <label class="field-label" for="units">Quantity</label>
+                  <input class="mini-input" id="units" inputmode="numeric" autocomplete="off" value="1">
+                </div>
+                <div class="field wide" id="field-distance">
+                  <label class="field-label" for="distance">Distance, km</label>
+                  <input class="mini-input" id="distance" inputmode="decimal" autocomplete="off" aria-describedby="distance-help form-error">
+                  <p class="field-help" id="distance-help">You give the distance. This page does not calculate routes.</p>
+                </div>
+                <div class="field wide" id="field-weight">
+                  <label class="field-label" for="weight">Cargo weight <span class="opt" id="weight-optional">optional</span></label>
+                  <div class="with-unit">
+                    <input class="mini-input" id="weight" inputmode="decimal" autocomplete="off" aria-describedby="weight-help form-error">
+                    <select class="mini-select" id="weight-unit" aria-label="Weight unit">
+                      <option value="kg">kg</option>
+                      <option value="t">tonnes</option>
+                    </select>
+                  </div>
+                  <p class="field-help" id="weight-help"></p>
+                </div>
+                <div class="field" id="field-from">
+                  <label class="field-label" for="from">From</label>
+                  <select class="mini-select" id="from"></select>
+                </div>
+                <div class="field" id="field-to">
+                  <label class="field-label" for="to">To</label>
+                  <select class="mini-select" id="to"></select>
+                </div>
+                <div class="field wide" id="field-aircraft">
+                  <label class="field-label" for="aircraft">Aircraft <span class="opt">optional</span></label>
+                  <select class="mini-select" id="aircraft">
+                    <option value="">Not known</option>
+                    <option value="freighter">Freighter</option>
+                    <option value="belly">Belly of a passenger aircraft</option>
+                  </select>
+                </div>
+                <div class="field wide" id="field-traction">
+                  <label class="field-label" for="traction">Traction <span class="opt">optional</span></label>
+                  <select class="mini-select" id="traction">
+                    <option value="">Not known</option>
+                    <option value="electric">Electric</option>
+                    <option value="diesel">Diesel</option>
+                  </select>
+                </div>
+                <div class="field wide" id="field-dwt">
+                  <label class="field-label" for="dwt">Ship size, dwt <span class="opt">optional</span></label>
+                  <input class="mini-input" id="dwt" inputmode="decimal" autocomplete="off">
+                </div>
+                <p class="field-help err wide" id="form-error" role="alert" hidden></p>
+                <button class="mini-btn wide" type="submit">Calculate CO2e</button>
+              </form>
+            </section>
+
+            <section class="card" aria-labelledby="result-heading">
+              <h2 id="result-heading" class="section-title">Result</h2>
+              <div id="result-empty" class="empty">
+                <p>The CO2e total appears here with the calculation line, the emission factor and its source.</p>
+                <p>If a value is our own choice and not a GLEC default, the result says so.</p>
+              </div>
+              <div id="result-body" aria-live="polite" hidden></div>
+              <button class="mini-btn secondary" id="add-result" type="button" hidden>Add to comparison</button>
+            </section>
+          </div>
+
+          <section class="card" id="comparison" aria-labelledby="comparison-heading">
+            <div class="card-head">
+              <h2 id="comparison-heading" class="section-title">Comparison</h2>
+              <button class="mini-btn tertiary sm" id="clear-comparison" type="button" hidden>Clear all</button>
+            </div>
+            <p id="comparison-summary" class="summary" aria-live="polite"></p>
+            <p id="comparison-status" class="field-help err" role="status"></p>
+            <div id="comparison-empty" class="empty">
+              <p>Put two to four shipments side by side. Add a result from the calculator, or ask the assistant to compare.</p>
+              <button class="mini-btn secondary" id="example" type="button">Show an example: air or sea</button>
+            </div>
+            <ul id="comparison-list" class="compared-list" hidden></ul>
+          </section>
+        </div>
+
+        <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+          <h2 id="assistant-heading" class="section-title">Ask in plain words</h2>
+          <p>Describe a shipment, compare a few, or ask where a number comes from. If the distance or weight is missing, the assistant asks you for it.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="settings"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+          </div>
+          <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings above. The calculator works without it.</p>
+        </section>
+      </div>
+
+      <section id="method" class="block" aria-labelledby="method-heading">
+        <h2 id="method-heading" class="section-title">How the number is made</h2>
+        <div class="method">
+          <div class="card">
+            <h3>Formula</h3>
+            <p class="calculation">CO2e = activity x intensity</p>
+            <p>Activity is cargo weight in tonnes times distance. A sea container counts by its size in TEU. Intensity is grams of CO2e per unit of activity, well-to-wheel: burned in transport plus producing the fuel or power.</p>
+          </div>
+          <div class="card">
+            <h3>Source</h3>
+            <p>The calculation follows ISO 14083:2023 and the GLEC Framework v3.2. Default intensities come from its Module 2, and each result names the table or section.</p>
+            <p>If you have the carrier's own intensity, it is better than any default value.</p>
+          </div>
+          <div class="card">
+            <h3>Our assumptions</h3>
+            <p>GLEC sometimes gives several classes and no single default. Where we picked one, the result carries this mark:</p>
+            <p><span class="mini-badge warning">Our assumption</span></p>
+            <p>Examples are the truck size for part loads and the Ro-Ro vessel size.</p>
+          </div>
+          <div class="card">
+            <h3>Not included</h3>
+            <p>Terminals, warehouses and other hubs are not counted. The page does not calculate routes or prices, and does not issue certificates or offsets.</p>
+            <p><a href="https://github.com/Navo24S/open-freight-co2/blob/main/docs/METHODOLOGY.md">Read the full methodology</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="factors" class="block" aria-labelledby="factors-heading">
+        <div class="card">
+          <h2 id="factors-heading" class="section-title">Emission factors</h2>
+          <p>The values the calculator uses, in grams of CO2e per unit, well-to-wheel. Rules such as temperature control are applied on top and named in the result.</p>
+          <fieldset class="seg">
+            <legend class="sr-only">Factors for</legend>
+            <div class="seg-control">
+              <label class="seg-option"><input type="radio" name="factor-mode" id="factors-sea" value="Sea"><span>Sea</span></label>
+              <label class="seg-option"><input type="radio" name="factor-mode" id="factors-air" value="Air" checked><span>Air</span></label>
+              <label class="seg-option"><input type="radio" name="factor-mode" id="factors-road" value="Road"><span>Road</span></label>
+              <label class="seg-option"><input type="radio" name="factor-mode" id="factors-rail" value="Rail"><span>Rail</span></label>
+            </div>
+          </fieldset>
+          <div class="dt-scroll" role="region" aria-label="Emission factors" tabindex="0">
+            <table class="dt-table">
+              <thead><tr><th scope="col">Factor</th><th scope="col" class="num">Value</th><th scope="col">Unit</th><th scope="col">Source</th><th scope="col">Status</th></tr></thead>
+              <tbody id="factor-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="connect" class="block" aria-labelledby="connect-heading">
+        <div class="card connect">
+          <div>
+            <h2 id="connect-heading" class="section-title">Use it from your own agentic website</h2>
+            <p>Any site built for the Open Agentic Web can ask this one for a sourced CO2e figure. Two read-only actions are open to every site: calculate a shipment, and read the method with a factor's source.</p>
+          </div>
+          <div>
+            <p>Add this page's address and the network name to your agent's tools:</p>
+            <pre><code>&lt;address of this page&gt;/open_freight_co2</code></pre>
+            <p>Your visitor agrees before the first call, and it runs in their browser on their own model key.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="footer-title">Open Freight CO2, by Navo</p>
+      <p>Code under Apache-2.0: <a href="https://github.com/Navo24S/open-freight-co2">github.com/Navo24S/open-freight-co2</a>. The licence does not cover the Navo name or logo.</p>
+      <p>Default emission intensities are taken from the GLEC Framework v3.2, Smart Freight Centre, October 2025. They remain the work of Smart Freight Centre and are cited per table. This project is not affiliated with or endorsed by Smart Freight Centre.</p>
+      <p>Estimates from default values, not verified carrier figures. This page has no analytics.</p>
+    </footer>
+  </body>
+</html>

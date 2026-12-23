@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "open_freight_co2"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "open_freight_co2",
+      "front_man": "freight_co2_assistant",
+      "aliases": [
+        "open_freight_co2",
+        "freight_co2_assistant"
+      ],
+      "url": "open_freight_co2"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
