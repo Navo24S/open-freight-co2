@@ -6,6 +6,7 @@ Notable changes to this project are listed here. The format is based on [Keep a 
 
 ### Added
 
+- Website with an AI assistant in `site/`: the calculator in JavaScript, checked against the Python engine on 18,000 random shipments, and two read-only actions other agentic websites can call.
 - Contributing guide, code of conduct, security policy, changelog, and issue and pull request templates.
 
 ## [0.1.0] - 2026-12-23

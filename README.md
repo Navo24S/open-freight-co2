@@ -74,6 +74,10 @@ Each line can be checked by hand and is a test in this repository.
 | `vessel_dwt`, `aircraft`, `rail_traction` | Optional detail for bulk, air and rail |
 | `intensity_override` | Your carrier's own intensity per leg mode, for example `{"SEA": 61.5}`. The unit is g CO2e per TEU km for Sea FCL on sea and river legs, and g CO2e per t km everywhere else |
 
+## Website with an AI assistant
+
+[open-freight-co2.vercel.app](https://open-freight-co2.vercel.app) runs the same formulas in the browser. Describe a shipment in plain words or fill in the form. The AI model only reads your request, the number comes from the open code. The assistant needs your own model key, the form does not. Source and tests: [site/](site/README.md).
+
 ## What is not here
 
 You bring the distance. Route calculation, place search, maps and the hosted API are separate Navo services and are not part of this repository. For automatic sea, road and rail routing, use the hosted calculator at [carbon.navo24.com](https://carbon.navo24.com).
