@@ -1,0 +1,24 @@
+name: Factor or method correction
+description: An emission factor, a citation or a calculation rule is wrong or out of date
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Factor or rule
+      description: The key in open_freight_co2/data/factors.json or the section in docs/METHODOLOGY.md.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Current and proposed value
+      description: Include the unit and say whether the value is well-to-wheel or tank-to-wheel.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Publication, edition, table or page, and a link if it is public.
+    validations:
+      required: true

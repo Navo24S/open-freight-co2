@@ -88,6 +88,10 @@ Formulas, rules, assumptions and limits: [docs/METHODOLOGY.md](docs/METHODOLOGY.
 python -m unittest discover -s tests -t .
 ```
 
+## Contributing
+
+Corrections and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 Code: [Apache License 2.0](LICENSE). Default intensities come from the GLEC Framework by Smart Freight Centre, see [NOTICE](NOTICE). The licence does not cover the Navo name or logo.

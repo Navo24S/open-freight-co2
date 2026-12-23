@@ -1,0 +1,38 @@
+name: Bug report
+description: The calculator crashes or returns a result that does not match the documented formula
+labels: [bug]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Shipment input
+      description: The JSON you passed in. Remove customer names, references and other private data.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The result or the full error message.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Show the calculation if you can, for example 2 TEU x 10,000 km x 47.0 g.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.1.0 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and operating system
+      placeholder: Python 3.14, Ubuntu 24.04

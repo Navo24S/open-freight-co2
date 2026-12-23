@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a new transport unit, region, input or output
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you need to calculate
+      description: Describe the shipment or the task that the calculator does not cover today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+  - type: textarea
+    id: source
+    attributes:
+      label: Method or data source
+      description: If this needs new factors, where could they come from?
