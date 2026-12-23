@@ -1,0 +1,14 @@
+[
+ {"name": "Sea FCL, one 40'hc, Asia to North Europe", "shipment": {"transport_mode": "Sea", "shipping_type": "FCL", "transport_unit": "40'hc", "distance_km": 10000, "from": "CN", "to": "NL"}, "formula": "2 TEU x 10,000 km x 47.0 g", "wtw_kg": 940.0},
+ {"name": "Sea LCL, 2 t, Asia to North Europe", "shipment": {"transport_mode": "Sea", "shipping_type": "LCL", "weight_kg": 2000, "distance_km": 10000, "from": "CN", "to": "NL"}, "formula": "2 t x 10,000 km x 4.7 g", "wtw_kg": 94.0},
+ {"name": "Sea Bulk, 60,000 t", "shipment": {"transport_mode": "Sea", "shipping_type": "Bulk", "weight_mt": 60000, "distance_km": 10000}, "formula": "60,000 t x 10,000 km x 5.9 g", "wtw_kg": 3540000.0},
+ {"name": "Sea RoRo, one truck (30 t gross)", "shipment": {"transport_mode": "Sea", "shipping_type": "RoRo", "transport_unit": "Truck", "distance_km": 500}, "formula": "30 t x 500 km x 42.5 g", "wtw_kg": 637.5},
+ {"name": "Air Aircargo, 1 t, long haul", "shipment": {"transport_mode": "Air", "shipping_type": "Aircargo", "weight_kg": 1000, "distance_km": 9000}, "formula": "1 t x (9,000 + 95) km x 788 g", "wtw_kg": 7166.86},
+ {"name": "Air ULD, one PMC with 3 t, freighter", "shipment": {"transport_mode": "Air", "shipping_type": "ULD", "transport_unit": "PMC", "weight_kg": 3000, "distance_km": 9000, "aircraft": "freighter"}, "formula": "3 t x (9,000 + 95) km x 608 g", "wtw_kg": 16589.28},
+ {"name": "Road FTL, 10 t, Europe", "shipment": {"transport_mode": "Road", "shipping_type": "FTL", "weight_kg": 10000, "distance_km": 500, "from": "DE", "to": "PL"}, "formula": "10 t x 500 km x 101 g", "wtw_kg": 505.0},
+ {"name": "Road LTL, 1 t, Europe", "shipment": {"transport_mode": "Road", "shipping_type": "LTL", "weight_kg": 1000, "distance_km": 500, "from": "DE", "to": "PL"}, "formula": "1 t x 500 km x 125 g", "wtw_kg": 62.5},
+ {"name": "Road FCL, one 40'hc, Europe", "shipment": {"transport_mode": "Road", "shipping_type": "FCL", "transport_unit": "40'hc", "distance_km": 100, "from": "NL", "to": "DE"}, "formula": "(20 + 3.9) t x 100 km x 101 g", "wtw_kg": 241.39},
+ {"name": "Rail FCL, one 40'hc, Europe", "shipment": {"transport_mode": "Rail", "shipping_type": "FCL", "transport_unit": "40'hc", "distance_km": 1000, "from": "DE", "to": "IT"}, "formula": "(20 + 3.9) t x 1,000 km x 17.1 g", "wtw_kg": 408.69},
+ {"name": "Rail FTL (block train), 100 t, Europe", "shipment": {"transport_mode": "Rail", "shipping_type": "FTL", "weight_kg": 100000, "distance_km": 1000, "from": "DE", "to": "IT"}, "formula": "100 t x 1,000 km x 18.4 g x 0.9", "wtw_kg": 1656.0},
+ {"name": "Rail LWL, 5 t, Europe", "shipment": {"transport_mode": "Rail", "shipping_type": "LWL", "weight_kg": 5000, "distance_km": 1000, "from": "DE", "to": "IT"}, "formula": "5 t x 1,000 km x 18.4 g x 1.25", "wtw_kg": 115.0}
+]

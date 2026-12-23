@@ -1,0 +1,706 @@
+{
+ "factor_set": "glec-3.2-open-2026.10",
+ "method": "ISO 14083:2023, GLEC Framework v3.2 (Oct 2025) Module 2 default intensities, well-to-wheel",
+ "source": "GLEC Framework v3.2 (Smart Freight Centre, October 2025), Module 2 section 3",
+ "factor_unit": "g CO2e per unit of activity, well-to-wheel; ttw is the tank-to-wheel share",
+ "factors": {
+  "sea_container_teu": {
+   "g": 71.7,
+   "unit": "TEU km",
+   "ttw": 0.823,
+   "label": "Container ship, industry average (dry)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 18, Industry Average, Dry",
+   "assumption": false
+  },
+  "sea_container_reefer_teu": {
+   "g": 142.3,
+   "unit": "TEU km",
+   "ttw": 0.822,
+   "label": "Container ship, industry average (reefer)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 18, Industry Average, Reefer",
+   "assumption": false
+  },
+  "sea_container_tkm": {
+   "g": 7.17,
+   "unit": "t km",
+   "ttw": 0.823,
+   "label": "Container ship, per tonne (10 t per TEU)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 18 Industry Average / 10 t per TEU (GLEC default load)",
+   "assumption": false
+  },
+  "sea_container_reefer_tkm": {
+   "g": 14.23,
+   "unit": "t km",
+   "ttw": 0.822,
+   "label": "Reefer container ship, per tonne (10 t per TEU)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 18 Industry Average Reefer / 10 t per TEU",
+   "assumption": false
+  },
+  "sea_bulk_0_10k": {
+   "g": 35.9,
+   "unit": "t km",
+   "ttw": 0.849,
+   "label": "Bulk carrier 0-9,999 dwt",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 0-9999 dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_bulk_10_35k": {
+   "g": 9.8,
+   "unit": "t km",
+   "ttw": 0.849,
+   "label": "Bulk carrier 10,000-34,999 dwt (Handysize)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 10000-34999 dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_bulk_35_60k": {
+   "g": 7.2,
+   "unit": "t km",
+   "ttw": 0.841,
+   "label": "Bulk carrier 35,000-59,999 dwt (Supramax)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 35000-59999 dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_bulk_60_100k": {
+   "g": 5.9,
+   "unit": "t km",
+   "ttw": 0.846,
+   "label": "Bulk carrier 60,000-99,999 dwt (Panamax)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 60000-99999 dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_bulk_100_200k": {
+   "g": 4.0,
+   "unit": "t km",
+   "ttw": 0.857,
+   "label": "Bulk carrier 100,000-199,999 dwt (Capesize)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 100000-199999 dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_bulk_200k": {
+   "g": 3.6,
+   "unit": "t km",
+   "ttw": 0.871,
+   "label": "Bulk carrier 200,000+ dwt (VLOC)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 14, bulk carrier 200000+ dwt, HFO, WTW with 15% DAF",
+   "assumption": false
+  },
+  "sea_roro": {
+   "g": 42.5,
+   "unit": "t km",
+   "ttw": 0.848,
+   "label": "Ro-Ro vessel 10,000-14,999 dwt",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 17, Ro-Ro 10000-14999 dwt, HFO, WTW with 15% DAF",
+   "assumption": true
+  },
+  "sea_vehicle_carrier": {
+   "g": 44.0,
+   "unit": "t km",
+   "ttw": 0.849,
+   "label": "Vehicle carrier 50,000+ GT",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 17, vehicle carrier 50000+ GT, HFO, WTW with 15% DAF",
+   "assumption": true
+  },
+  "river": {
+   "g": 21.4,
+   "unit": "t km",
+   "ttw": 0.766,
+   "label": "Inland motor vessel 85-110 m (1,000-2,000 t)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 2, motor vessel 85-110 m",
+   "assumption": true
+  },
+  "river_container": {
+   "g": 29.3,
+   "unit": "t km",
+   "ttw": 0.768,
+   "label": "Inland container vessel 110 m",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 2, container vessel 110 m",
+   "assumption": false
+  },
+  "air_short": {
+   "g": 1363.0,
+   "unit": "t km",
+   "ttw": 0.828,
+   "label": "Air cargo, short haul (under 1,500 km), belly or freighter unknown",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Unknown, short-haul",
+   "assumption": false
+  },
+  "air_long": {
+   "g": 788.0,
+   "unit": "t km",
+   "ttw": 0.829,
+   "label": "Air cargo, long haul (over 1,500 km), belly or freighter unknown",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Unknown, long-haul",
+   "assumption": false
+  },
+  "air_short_freighter": {
+   "g": 1516.0,
+   "unit": "t km",
+   "ttw": 0.828,
+   "label": "Air cargo, short haul, freighter",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Freighter, short-haul",
+   "assumption": false
+  },
+  "air_long_freighter": {
+   "g": 608.0,
+   "unit": "t km",
+   "ttw": 0.827,
+   "label": "Air cargo, long haul, freighter",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Freighter, long-haul",
+   "assumption": false
+  },
+  "air_short_belly": {
+   "g": 1239.0,
+   "unit": "t km",
+   "ttw": 0.828,
+   "label": "Air cargo, short haul, belly freight",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Belly freight, short-haul",
+   "assumption": false
+  },
+  "air_long_belly": {
+   "g": 936.0,
+   "unit": "t km",
+   "ttw": 0.828,
+   "label": "Air cargo, long haul, belly freight",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 1, Belly freight, long-haul",
+   "assumption": false
+  },
+  "road_ftl": {
+   "g": 101.0,
+   "unit": "t km",
+   "ttw": 0.772,
+   "label": "Artic truck 34-40 t, diesel, average load",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 8, artic truck 34-40 t GVW, average/mixed, diesel",
+   "assumption": false
+  },
+  "road_fcl": {
+   "g": 101.0,
+   "unit": "t km",
+   "ttw": 0.772,
+   "label": "Artic truck 34-40 t, diesel, container",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 8, artic truck 34-40 t GVW, container, diesel",
+   "assumption": false
+  },
+  "road_ltl": {
+   "g": 125.0,
+   "unit": "t km",
+   "ttw": 0.77,
+   "label": "Truck over 20 t, groupage / part load",
+   "src": "GLEC Framework v3.2, Module 2 §3, §3 road, Europe starting point HGV > 20 t GVW (125)",
+   "assumption": true
+  },
+  "road_na_ftl": {
+   "g": 93.0,
+   "unit": "t km",
+   "ttw": 0.828,
+   "label": "Truck, North America, TL dry van",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 6, TL/Dry Van",
+   "assumption": false
+  },
+  "road_na_fcl": {
+   "g": 96.0,
+   "unit": "t km",
+   "ttw": 0.833,
+   "label": "Truck, North America, drayage",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 6, Dray",
+   "assumption": false
+  },
+  "road_na_ltl": {
+   "g": 218.0,
+   "unit": "t km",
+   "ttw": 0.826,
+   "label": "Truck, North America, LTL dry van",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 6, LTL/Dry Van",
+   "assumption": false
+  },
+  "road_na_reefer": {
+   "g": 96.0,
+   "unit": "t km",
+   "ttw": 0.833,
+   "label": "Truck, North America, refrigerated",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 6, Refrigerated",
+   "assumption": false
+  },
+  "road_cn_ftl": {
+   "g": 80.86,
+   "unit": "t km",
+   "ttw": 0.767,
+   "label": "Truck, China, articulated HDV 35-40 t",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 12, articulated truck HDV 35.0-40.0 t GVW, diesel",
+   "assumption": false
+  },
+  "road_cn_ltl": {
+   "g": 152.34,
+   "unit": "t km",
+   "ttw": 0.767,
+   "label": "Truck, China, rigid HDV 16-20 t (part load)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 12, rigid truck HDV 16.0-20.0 t GVW, diesel",
+   "assumption": true
+  },
+  "road_in_ftl": {
+   "g": 55.1,
+   "unit": "t km",
+   "ttw": 0.768,
+   "label": "Truck, India, tractor trailer 30-60 t",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 13, tractor trailer GVW 30-60 MT, diesel",
+   "assumption": false
+  },
+  "road_in_ltl": {
+   "g": 90.2,
+   "unit": "t km",
+   "ttw": 0.767,
+   "label": "Truck, India, HCV 12-20 t (part load)",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 13, HCV-1 GVW 12-20 MT, diesel",
+   "assumption": true
+  },
+  "rail_average": {
+   "g": 18.4,
+   "unit": "t km",
+   "ttw": 0.487,
+   "label": "Freight train, Europe, traction unknown",
+   "src": "GLEC Framework v3.2, Module 2 §3, §3 rail, EU average, traction unknown",
+   "assumption": false
+  },
+  "rail_electric": {
+   "g": 10.8,
+   "unit": "t km",
+   "ttw": 0.0,
+   "label": "Freight train, Europe, electric",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 5, average/mixed, electric (EU 2025 grid mix)",
+   "assumption": false
+  },
+  "rail_diesel": {
+   "g": 30.7,
+   "unit": "t km",
+   "ttw": 0.769,
+   "label": "Freight train, Europe, diesel",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 4, average/mixed, diesel",
+   "assumption": false
+  },
+  "rail_container_average": {
+   "g": 17.1,
+   "unit": "t km",
+   "ttw": 0.487,
+   "label": "Container train, Europe, traction unknown",
+   "src": "GLEC Framework v3.2, Module 2 §3, Tables 4 and 5, container, mixed 62% electric / 38% diesel as in the GLEC EU average",
+   "assumption": true
+  },
+  "rail_container_electric": {
+   "g": 10.1,
+   "unit": "t km",
+   "ttw": 0.0,
+   "label": "Container train, Europe, electric",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 5, container, electric",
+   "assumption": false
+  },
+  "rail_container_diesel": {
+   "g": 28.5,
+   "unit": "t km",
+   "ttw": 0.768,
+   "label": "Container train, Europe, diesel",
+   "src": "GLEC Framework v3.2, Module 2 §3, Table 4, container, diesel",
+   "assumption": false
+  },
+  "rail_na": {
+   "g": 16.1,
+   "unit": "t km",
+   "ttw": 0.832,
+   "label": "Freight train, North America, diesel",
+   "src": "GLEC Framework v3.2, Module 2 §3, §3 rail, US average (diesel)",
+   "assumption": false
+  },
+  "rail_in": {
+   "g": 10.6,
+   "unit": "t km",
+   "ttw": 0.387,
+   "label": "Freight train, India, mixed traction",
+   "src": "GLEC Framework v3.2, Module 2 §3, §3 rail, Indian average",
+   "assumption": false
+  }
+ },
+ "container_trade_lanes": {
+  "asia_africa": {
+   "label": "Asia to-from Africa",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 88.3,
+    "ttw": 72.8
+   },
+   "reefer": {
+    "wtw": 161.3,
+    "ttw": 133.0
+   }
+  },
+  "asia_med": {
+   "label": "Asia to-from Mediterranean / Black Sea",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 52.3,
+    "ttw": 43.1
+   },
+   "reefer": {
+    "wtw": 116.3,
+    "ttw": 96.0
+   }
+  },
+  "asia_mei": {
+   "label": "Asia to-from Middle East / India",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 78.4,
+    "ttw": 64.5
+   },
+   "reefer": {
+    "wtw": 150.6,
+    "ttw": 124.1
+   }
+  },
+  "asia_nae": {
+   "label": "Asia to-from North America EC / Gulf",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 59.0,
+    "ttw": 48.5
+   },
+   "reefer": {
+    "wtw": 122.5,
+    "ttw": 100.6
+   }
+  },
+  "asia_naw": {
+   "label": "Asia to-from North America WC",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 67.0,
+    "ttw": 55.0
+   },
+   "reefer": {
+    "wtw": 134.4,
+    "ttw": 110.4
+   }
+  },
+  "asia_neu": {
+   "label": "Asia to-from North Europe",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 47.0,
+    "ttw": 38.7
+   },
+   "reefer": {
+    "wtw": 110.6,
+    "ttw": 91.2
+   }
+  },
+  "asia_oce": {
+   "label": "Asia to-from Oceania",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 95.9,
+    "ttw": 79.0
+   },
+   "reefer": {
+    "wtw": 171.1,
+    "ttw": 141.0
+   }
+  },
+  "asia_lat": {
+   "label": "Asia to-from South America (incl. Central America)",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 67.7,
+    "ttw": 55.9
+   },
+   "reefer": {
+    "wtw": 136.1,
+    "ttw": 112.2
+   }
+  },
+  "eu_africa": {
+   "label": "Europe (North & Med) to-from Africa",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 94.9,
+    "ttw": 78.2
+   },
+   "reefer": {
+    "wtw": 176.8,
+    "ttw": 145.8
+   }
+  },
+  "eu_lat": {
+   "label": "Europe (North & Med) to-from South America (incl. Central America)",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 86.2,
+    "ttw": 70.6
+   },
+   "reefer": {
+    "wtw": 162.9,
+    "ttw": 133.6
+   }
+  },
+  "eu_mei": {
+   "label": "Europe (North & Med) to-from Middle East / India",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 73.4,
+    "ttw": 60.4
+   },
+   "reefer": {
+    "wtw": 139.2,
+    "ttw": 114.6
+   }
+  },
+  "eu_oce": {
+   "label": "Europe (North & Med) to-from Oceania",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 90.9,
+    "ttw": 74.4
+   },
+   "reefer": {
+    "wtw": 156.8,
+    "ttw": 128.4
+   }
+  },
+  "med_nae": {
+   "label": "Mediterranean / Black Sea to-from North America EC / Gulf",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 95.0,
+    "ttw": 78.0
+   },
+   "reefer": {
+    "wtw": 173.4,
+    "ttw": 142.5
+   }
+  },
+  "med_naw": {
+   "label": "Mediterranean / Black Sea to-from North America WC",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 78.7,
+    "ttw": 65.3
+   },
+   "reefer": {
+    "wtw": 161.3,
+    "ttw": 133.8
+   }
+  },
+  "na_africa": {
+   "label": "North America to-from Africa",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 119.5,
+    "ttw": 99.1
+   },
+   "reefer": {
+    "wtw": 202.8,
+    "ttw": 168.2
+   }
+  },
+  "na_oce": {
+   "label": "North America to-from Oceania",
+   "glec_table": 18,
+   "dry": {
+    "wtw": 84.8,
+    "ttw": 69.1
+   },
+   "reefer": {
+    "wtw": 148.9,
+    "ttw": 121.5
+   }
+  },
+  "sea_nea": {
+   "label": "SE Asia to-from NE Asia",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 108.5,
+    "ttw": 89.2
+   },
+   "reefer": {
+    "wtw": 188.7,
+    "ttw": 155.2
+   }
+  },
+  "intra_nea": {
+   "label": "Intra NE Asia",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 108.7,
+    "ttw": 89.8
+   },
+   "reefer": {
+    "wtw": 200.4,
+    "ttw": 165.8
+   }
+  },
+  "intra_sea": {
+   "label": "Intra SE Asia",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 135.7,
+    "ttw": 112.1
+   },
+   "reefer": {
+    "wtw": 227.5,
+    "ttw": 188.0
+   }
+  },
+  "neu_med": {
+   "label": "North Europe to-from Mediterranean / Black Sea",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 108.1,
+    "ttw": 89.2
+   },
+   "reefer": {
+    "wtw": 190.3,
+    "ttw": 157.0
+   }
+  },
+  "intra_med": {
+   "label": "Intra Mediterranean / Black Sea",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 160.4,
+    "ttw": 131.1
+   },
+   "reefer": {
+    "wtw": 293.8,
+    "ttw": 240.2
+   }
+  },
+  "intra_neu": {
+   "label": "Intra North Europe",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 173.3,
+    "ttw": 141.1
+   },
+   "reefer": {
+    "wtw": 285.7,
+    "ttw": 232.5
+   }
+  },
+  "intra_mei": {
+   "label": "Intra Middle East / India",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 114.5,
+    "ttw": 94.0
+   },
+   "reefer": {
+    "wtw": 207.8,
+    "ttw": 170.6
+   }
+  },
+  "other": {
+   "label": "Other",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 82.8,
+    "ttw": 68.3
+   },
+   "reefer": {
+    "wtw": 161.9,
+    "ttw": 133.8
+   }
+  },
+  "na_lat": {
+   "label": "North America to-from South America (incl. Central America)",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 105.3,
+    "ttw": 86.5
+   },
+   "reefer": {
+    "wtw": 190.0,
+    "ttw": 156.1
+   }
+  },
+  "na_mei": {
+   "label": "North America to-from Middle East / India",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 84.3,
+    "ttw": 68.9
+   },
+   "reefer": {
+    "wtw": 145.9,
+    "ttw": 119.1
+   }
+  },
+  "neu_nae": {
+   "label": "North Europe to-from North America EC / Gulf",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 90.2,
+    "ttw": 73.7
+   },
+   "reefer": {
+    "wtw": 163.7,
+    "ttw": 133.8
+   }
+  },
+  "neu_naw": {
+   "label": "North Europe to-from North America WC",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 97.7,
+    "ttw": 78.8
+   },
+   "reefer": {
+    "wtw": 178.4,
+    "ttw": 144.0
+   }
+  },
+  "lat_africa": {
+   "label": "South America (incl. Central America) to-from Africa",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 135.3,
+    "ttw": 109.6
+   },
+   "reefer": {
+    "wtw": 230.1,
+    "ttw": 186.4
+   }
+  },
+  "intra_africa": {
+   "label": "Intra Africa",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 134.3,
+    "ttw": 109.9
+   },
+   "reefer": {
+    "wtw": 263.5,
+    "ttw": 215.7
+   }
+  },
+  "intra_na": {
+   "label": "Intra North America",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 230.0,
+    "ttw": 190.2
+   },
+   "reefer": {
+    "wtw": 294.9,
+    "ttw": 243.9
+   }
+  },
+  "intra_lat": {
+   "label": "Intra South America (incl. Central America)",
+   "glec_table": 19,
+   "dry": {
+    "wtw": 115.0,
+    "ttw": 93.7
+   },
+   "reefer": {
+    "wtw": 207.7,
+    "ttw": 169.3
+   }
+  }
+ }
+}

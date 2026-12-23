@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-freight-co2"
+version = "0.1.0"
+description = "Open-source freight CO2e calculator for 12 shipping types, ISO 14083 and GLEC"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+
+[tool.setuptools]
+packages = ["open_freight_co2"]
+
+[tool.setuptools.package-data]
+open_freight_co2 = ["data/*.json"]
