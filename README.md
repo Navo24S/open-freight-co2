@@ -6,8 +6,8 @@ Open formulas, open factors, one classification for every shipment. It follows I
 
 - Python standard library only
 - No network access, no API key, no telemetry
-- Every factor cites its source table
-- Every assumption is marked in the result
+- Every emission factor cites the GLEC table or section it comes from
+- Every assumed emission factor is marked in the result
 
 ## The 12 shipping types
 
@@ -66,13 +66,13 @@ Each line can be checked by hand and is a test in this repository.
 | Field | Meaning |
 |---|---|
 | `transport_mode`, `shipping_type` | One of the 12 types above |
-| `transport_unit` | Container for FCL (`20'st`, `40'st`, `40'hc`, `45'hc`, `20'rf`, `40'rf`), vehicle for RoRo (Truck, Trailer, Lorry, Van, Car, Plant), ULD (AKE, PMC, PAG) |
-| `units` | Number of containers, vehicles or ULDs |
-| `weight_kg` or `weight_mt` | Cargo mass. Optional for FCL and RoRo |
-| `distance_km`, `from`, `to` | One leg. `from` and `to` are country codes or `{"country_code", "lat", "lng"}` |
-| `legs` | A chain of legs, each with `mode`, `distance_km`, `from`, `to` |
+| `transport_unit` | Container for FCL (`20'st`, `40'st`, `40'hc`, `20'rf`, `40'rf`, and `45'hc` on Sea and Rail), vehicle for RoRo (Truck, Trailer, Lorry, Van, Car, Plant), ULD (AKE, PMC, PAG) |
+| `units` | Number of containers or vehicles. For ULD it is informative only |
+| `weight_kg` or `weight_mt` | Total cargo mass of the shipment, not per unit. Send one of the two. Optional for FCL and RoRo |
+| `distance_km`, `from`, `to` | One leg. `from` and `to` are country codes or `{"country_code", "lat", "lng"}`. Send coordinates for US and Canadian ports, otherwise the East Coast is assumed |
+| `legs` | A chain of legs, each with `mode`, `distance_km`, `from`, `to`. Use it instead of the fields above |
 | `vessel_dwt`, `aircraft`, `rail_traction` | Optional detail for bulk, air and rail |
-| `intensity_override` | Your carrier's own intensity, for example `{"SEA": 61.5}` |
+| `intensity_override` | Your carrier's own intensity per leg mode, for example `{"SEA": 61.5}`. The unit is g CO2e per TEU km for Sea FCL on sea and river legs, and g CO2e per t km everywhere else |
 
 ## What is not here
 

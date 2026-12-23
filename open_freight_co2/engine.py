@@ -30,6 +30,11 @@ _OCE = set('AU NZ PG FJ NC PF SB VU WS TO KI MH FM PW GU NR TV CK NU'.split())
 _AFR = set(('EG MA MR SN GM GW GN SL LR CI GH TG BJ NG CM GQ GA CG CD AO NA ZA MZ MG MU RE TZ KE SO DJ ER SD SS '
             'CV ST KM SC YT SH ET UG RW BI MW ZM ZW BW LS SZ NE ML BF TD CF').split())
 
+# On two seas or two continents: Asia and Africa for road, not covered by the European rail defaults.
+_MED_ASIA_AFR = set('DZ TN LY IL LB SY PS'.split())
+# European road and rail defaults apply here without an assumption.
+_EUROPE = (_NEU | _MED | set('FR ES AT CH CZ SK HU RS MK LU LI BY MD RU XK AD SM VA'.split())) - _MED_ASIA_AFR - {'TR', 'GE'}
+
 
 def sea_region(cc, lat=None, lng=None):
     """Port country (+ coordinates for countries on two seas) -> CCWG region code."""
@@ -112,11 +117,11 @@ def road_region(cc):
         return 'CN'
     if cc == 'IN':
         return 'IN'
-    if cc in _NEA | _SEA | _MEI | _AFR or cc in set('AF KZ KG TJ TM UZ AZ AM'.split()):
+    if cc in _NEA | _SEA | _MEI | _AFR | _MED_ASIA_AFR or cc in set('AF KZ KG TJ TM UZ AZ AM'.split()):
         return 'ASIA_AFR'
     if cc in _OCE:
         return 'OCE'
-    return 'EU_SA'
+    return 'EU_SA' if cc in _EUROPE | _LAT else 'OTHER'
 
 
 ROAD_ASIA_AFRICA_UPLIFT = 1.22  # GLEC v3.2 §3 road: Asia (except China, India) and Africa, vehicles > 3.5 t
@@ -132,6 +137,7 @@ CONTAINERS = {  # canonical unit -> (TEU, tare t, default cargo t, reefer)
 }
 CONTAINER_CODES = {'20ST': "20'st", '40ST': "40'st", '40HC': "40'hc", '45HC': "45'hc", '20RF': "20'rf", '40RF': "40'rf",
                    '20GP': "20'st", '40GP': "40'st", '40HQ': "40'hc", '20DV': "20'st", '40DV': "40'st"}
+MAX_CONTAINER_T = 36.0  # sanity limit, the maximum gross mass of an ISO container
 RORO_UNITS = {'TRUCK': 30.0, 'TRAILER': 25.0, 'LORRY': 18.0, 'VAN': 3.0, 'CAR': 1.5, 'PLANT': 20.0}  # gross t per unit
 ULD_UNITS = ('AKE', 'PMC', 'PAG')
 TYPES = {
@@ -167,7 +173,7 @@ def container_unit(v):
 
 
 def hierarchy(b):
-    """Request body -> (mode, shipping_type, unit)."""
+    """Shipment -> (mode, shipping_type, unit)."""
     raw_mode, raw_type = _up(b.get('transport_mode')), _up(b.get('shipping_type'))
     if raw_type:
         raw_type = {'RO-RO': 'RORO', 'AIR-CARGO': 'AIRCARGO', 'AIR CARGO': 'AIRCARGO', 'GENERAL': 'AIRCARGO'}.get(raw_type, raw_type)
@@ -181,10 +187,12 @@ def hierarchy(b):
     else:
         raise CarbonError('invalid_transport_mode', 'Send transport_mode (Sea, Air, Road, Rail) and shipping_type.')
     unit = None
-    raw_unit = b.get('transport_unit') or b.get('container_type') or b.get('vehicle_type') or b.get('uld_type')
+    raw_unit = b.get('transport_unit')
     if stype == 'FCL':
         unit = container_unit(raw_unit or '40HC')
-        if not unit or (mode == 'Road' and unit not in ("20'st", "40'st", "40'hc", "20'rf", "40'rf")):
+        if mode == 'Road' and unit == "45'hc":
+            raise CarbonError('invalid_transport_unit', "Road FCL accepts 20'st, 40'st, 40'hc, 20'rf, 40'rf.")
+        if not unit:
             raise CarbonError('invalid_transport_unit', "Container must be one of 20'st, 40'st, 40'hc, 45'hc, 20'rf, 40'rf (20ST, 40HC... also accepted).")
     elif stype == 'RoRo':
         unit = (_up(raw_unit) or 'TRUCK')
@@ -203,8 +211,10 @@ def _num(b, k, lo, hi):
     if v in (None, ''):
         return None
     try:
+        if not isinstance(v, (int, float, str)) or isinstance(v, bool):
+            raise TypeError
         x = float(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise CarbonError('invalid_' + k, f'{k} must be a number.')
     if not (lo <= x <= hi):
         raise CarbonError('invalid_' + k, f'{k} must be between {lo:g} and {hi:g}.')
@@ -213,10 +223,14 @@ def _num(b, k, lo, hi):
 
 def cargo(b, mode, stype, unit):
     """Cargo mass and units for the activity. Returns dict with mass_t, teu, units, mass_basis."""
-    count = _num(b, 'units', 1, 10000) or _num(b, 'containers', 1, 10000) or 1
+    count = _num(b, 'units', 1, 10000) or 1
+    if count != int(count):
+        raise CarbonError('invalid_units', 'units must be a whole number.')
     count = int(count)
     w_kg = _num(b, 'weight_kg', 0.1, 1e9)
     w_t = _num(b, 'weight_mt', 0.0001, 1e7)
+    if w_kg is not None and w_t is not None:
+        raise CarbonError('conflicting_weight', 'Send weight_kg or weight_mt, not both.')
     mass = w_t if w_t is not None else (w_kg / 1000.0 if w_kg is not None else None)
     out = {'units': count, 'teu': None, 'tare_t': 0.0, 'reefer': False, 'unit': unit}
     if stype == 'FCL':
@@ -224,6 +238,8 @@ def cargo(b, mode, stype, unit):
         out.update(teu=teu * count, tare_t=tare * count, reefer=reefer)
         if mass is None:
             mass, basis = dflt * count, f'default {dflt:g} t cargo per container (GLEC)'
+        elif mass > MAX_CONTAINER_T * count:
+            raise CarbonError('invalid_weight', f'Cargo is over {MAX_CONTAINER_T:g} t per container. Check the weight or the number of units.')
         else:
             basis = 'declared'
     elif stype == 'RoRo':
@@ -283,8 +299,14 @@ def pick_factor(leg_mode, mode, stype, c, opts, gcd_km=None, frm=None, to=None):
             key, f, lk = lane_factor(frm, to, reefer, per_tonne=(stype != 'FCL'))
             if lk:
                 notes.append('trade lane ' + LANES[lk]['label'])
+            else:
+                notes.append('trade lane unknown: industry average used')
+            if lk and any(_cc(p) in ('US', 'CA') and (p or {}).get('lng') is None for p in (frm, to)):
+                notes.append('US or Canada port without coordinates: East Coast assumed')
             return key, f, notes, mult
         if stype == 'Bulk':
+            if opts.get('vessel_dwt') and c['mass_t'] > opts['vessel_dwt']:
+                raise CarbonError('invalid_vessel_dwt', 'The cargo is heavier than vessel_dwt.')
             key, assumed = bulk_key(c['mass_t'], opts.get('vessel_dwt'))
             f = dict(F[key], assumption=assumed)
             return key, f, notes, mult
@@ -316,6 +338,8 @@ def pick_factor(leg_mode, mode, stype, c, opts, gcd_km=None, frm=None, to=None):
                 notes.append(f'Asia / Africa road x{ROAD_ASIA_AFRICA_UPLIFT:g} (GLEC)')
             elif reg == 'OCE':
                 notes.append('no GLEC road default for Oceania: Europe values used')
+            elif reg == 'OTHER':
+                notes.append('no GLEC road default matched to this country: Europe values used' if _cc(frm) or _cc(to) else 'no GLEC road region without a country: Europe values used')
         if reefer:
             mult *= REEFER_UPLIFT
             notes.append(f'temperature controlled x{REEFER_UPLIFT:g} (GLEC)')
@@ -330,8 +354,8 @@ def pick_factor(leg_mode, mode, stype, c, opts, gcd_km=None, frm=None, to=None):
         else:
             base = 'rail_container' if stype == 'FCL' else 'rail'
             key = f"{base}_{tr if tr in ('electric', 'diesel') else 'average'}"
-            if cc and cc not in _NEU | _MED | set('FR ES AT CH CZ SK HU RS MK LU LI BY MD RU'.split()) and not tr:
-                notes.append('no GLEC rail default for this region: Europe values used')
+            if cc not in _EUROPE:
+                notes.append('no GLEC rail default for this case: Europe values used' if cc else 'no GLEC rail region without a country: Europe values used')
         if reefer:
             mult *= REEFER_UPLIFT
             notes.append(f'temperature controlled x{REEFER_UPLIFT:g} (GLEC)')
@@ -358,7 +382,7 @@ def leg_emissions(leg_mode, km, mode, stype, c, opts, gcd_km=None, frm=None, to=
         g, notes = float(override), ['intensity override (primary data)']
     wtw = activity * g / 1000.0
     ttw = wtw * f['ttw']
-    assumed = bool(f.get('assumption')) or any(n.startswith(('part wagon', 'block train', 'no GLEC')) for n in notes)
+    assumed = bool(f.get('assumption')) or any(n.startswith(('part wagon', 'block train', 'no GLEC', 'US or Canada port')) for n in notes)
     return {
         'activity': round(activity, 1), 'activity_unit': unit,
         'intensity': {'value': round(g, 3), 'unit': f'g CO2e / {unit}', 'class': f['label'], 'source': f['src'] if override is None else 'client primary data',
@@ -396,7 +420,7 @@ def _options(b):
     ov = b.get('intensity_override') or {}
     if not isinstance(ov, dict) or any(k not in LEG_MODES for k in ov):
         raise CarbonError('invalid_intensity_override', 'intensity_override is an object like {"SEA": 61.5}.')
-    return {'rail_traction': rt, 'aircraft': None if ac == 'unknown' else ac,
+    return {'rail_traction': None if rt == 'average' else rt, 'aircraft': None if ac == 'unknown' else ac,
             'vessel_dwt': _num(b, 'vessel_dwt', 100, 500000),
             'intensity_override': {k: _num(ov, k, 0, 1e6) for k in ov}}
 
@@ -409,7 +433,7 @@ def _point(p):
     if not isinstance(p, dict):
         raise CarbonError('invalid_point', 'from / to is a country code or {"country_code", "lat", "lng"}.')
     cc = str(p.get('country_code') or '').strip().upper()
-    if cc and not (len(cc) == 2 and cc.isalpha()):
+    if cc and not (len(cc) == 2 and cc.isascii() and cc.isalpha()):
         raise CarbonError('invalid_point', 'country_code must be a two-letter ISO 3166 code.')
     return {'country_code': cc or None, 'lat': _num(p, 'lat', -90, 90), 'lng': _num(p, 'lng', -180, 180)}
 
@@ -417,11 +441,15 @@ def _point(p):
 def calculate(shipment):
     """CO2e of one shipment. Send distance_km for a single leg, or legs=[{mode, distance_km, from, to}, ...]."""
     b = shipment
+    if not isinstance(b, dict):
+        raise CarbonError('invalid_shipment', 'A shipment is an object with transport_mode and shipping_type.')
     mode, stype, unit = hierarchy(b)
     c, opts = cargo(b, mode, stype, unit), _options(b)
     raw = b.get('legs')
     if raw is None:
         raw = [{'mode': mode, 'distance_km': b.get('distance_km'), 'from': b.get('from'), 'to': b.get('to')}]
+    elif any(b.get(k) not in (None, '') for k in ('distance_km', 'from', 'to')):
+        raise CarbonError('conflicting_legs', 'Send legs, or distance_km with from and to, not both.')
     if not isinstance(raw, list) or not raw or not all(isinstance(x, dict) for x in raw):
         raise CarbonError('invalid_legs', 'legs must be a non-empty list of objects.')
     legs = []
@@ -429,6 +457,8 @@ def calculate(shipment):
         lm = str(x.get('mode') or '').strip().upper()
         if lm not in LEG_MODES:
             raise CarbonError('invalid_leg_mode', f"leg mode must be one of {', '.join(LEG_MODES)}.")
+        if lm == 'AIR' and mode != 'Air':
+            raise CarbonError('invalid_leg_mode', 'An AIR leg needs transport_mode Air.')
         a, z = _point(x.get('from')), _point(x.get('to'))
         km = _num(x, 'distance_km', 0.1, 50000)
         gcd = None
@@ -438,6 +468,8 @@ def calculate(shipment):
                 gcd = haversine_km((a['lat'], a['lng']), (z['lat'], z['lng']))
             if gcd is None:
                 raise CarbonError('distance_required', 'Air needs distance_km (great circle) or coordinates of both airports.')
+            if gcd > 20040:
+                raise CarbonError('invalid_distance_km', 'A great circle is never longer than about 20,000 km. Split the flight into legs.')
             km = gcd + AIR_GCD_UPLIFT_KM
         elif km is None:
             raise CarbonError('distance_required', 'Send distance_km. This library does not calculate routes.')

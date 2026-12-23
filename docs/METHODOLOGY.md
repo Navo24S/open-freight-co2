@@ -33,9 +33,11 @@ A chain can also contain inland waterway legs (`RIVER`, Table 2).
 
 ## Rules
 
-- **Air distance:** great circle + 95 km per flight. Send airport coordinates or the great-circle `distance_km`; the 95 km is added for you.
+- **Air distance:** great circle + 95 km per flight. Send airport coordinates or the great-circle `distance_km`; the 95 km is added for you. If you send both, the coordinates are used.
 - **Temperature control:** x1.12 on road and rail. The North American road and the sea reefer values already include it.
 - **Asia and Africa, road:** x1.22 on the European value. China and India have their own values.
+- **US and Canadian ports:** the coast is chosen by longitude. Without coordinates the East Coast is assumed and the result is marked.
+- **Unknown trade lane:** the GLEC industry average is used, with a note in the result.
 - **Default loads:** 10 t per TEU when an FCL weight is not given. RoRo units have default gross weights.
 - **Actual mass only:** chargeable weight is a billing rule. It is returned for air when you send a volume, and never used for CO2e.
 - **Primary data:** a carrier's own intensity always beats a default. Send it as `intensity_override`.
@@ -48,7 +50,11 @@ GLEC sometimes gives several classes and no single default. The class we pick is
 - bulk carrier class when `vessel_dwt` is not sent
 - container train with unknown traction: 62% electric, 38% diesel
 - block train x0.9 and part wagon x1.25
-- European values for rail or road in regions without a GLEC default
+- European values for rail or road where we matched no GLEC default, including Turkey and Georgia, or where no country is given
+- electric or diesel rail outside Europe: European values
+- the East Coast for US and Canadian ports without coordinates
+
+Two inputs are also ours and are not emission factors: typical container tare weights, and default gross weights for RoRo units. A default cargo weight is always named in `cargo_basis`.
 
 If you have a better source for one of these, please open an issue.
 
