@@ -99,3 +99,7 @@ Corrections and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md
 ## License
 
 Code: [Apache License 2.0](LICENSE). Default intensities come from the GLEC Framework by Smart Freight Centre, see [NOTICE](NOTICE). The licence does not cover the Navo name or logo.
+
+## Checks that check the checks
+
+Every pull request runs `node .github/checks/checks.mjs change`: no new untyped code, no temporary code without an `expires:` date, no dead path in a document. Run it before you push. How to pass, and how to add a planted bug: `.github/checks/README.md`.

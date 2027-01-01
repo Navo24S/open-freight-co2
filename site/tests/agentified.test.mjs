@@ -6,8 +6,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { ActionRegistry } from "../runtime/actions.js";
-import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
+import { ActionRegistry, actionBindings, checkSchema, validateData } from "../runtime/actions.js";
+import {
+  AgentNetwork, filterConfig, filterSlyData, isMcpTool, parseExternalAgent, redactSlyData, validateNetwork,
+} from "../runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { ScriptedModel } from "./scripted_model.mjs";
@@ -291,4 +293,47 @@ test("the site's files keep the copy, font and address rules", async () => {
     assert.ok(html.includes(words), `index.html lacks: ${words}`);
   }
   assert.equal(html.match(/navo-wordmark\.svg/g).length, 1);
+});
+
+test("the load, the ratio and the lane factor are written as they are", () => {
+  assert.equal(Freight.quote(AIR).load, "1,000 kg");
+  assert.equal(Freight.quote({ ...AIR, weight_kg: 12000 }).load, "12 t");
+  App.page.clearComparison();
+  App.page.addToComparison([AIR, SEA]);
+  assert.match(App.page.summary(), /is 76 times that\.$/);
+  const lane = Freight.factorsFor("Sea").find((f) => f.factor_id.startsWith("sea_lane_")).factor_id.replace(/_(dry|reefer)$/, "");
+  assert.match(Freight.factor(`${lane}_dry`).source, /, Dry$/);
+  assert.match(Freight.factor(`${lane}_reefer`).source, /, Reefer$/);
+  assert.equal(Freight.factor("sea_lane_nowhere_dry"), null);
+  assert.equal(Freight.factor("no_such_factor"), null);
+});
+
+test("action data and caller origins are checked strictly", () => {
+  assert.throws(() => checkSchema(null), /Invalid action schema/);
+  assert.throws(() => validateData({ type: "integer" }, 1.5), /Invalid arguments/);
+  validateData({ type: "number" }, 1.5);
+  validateData({ type: "boolean" }, false);
+  assert.throws(() => validateData({ type: "boolean" }, "true"), /Invalid arguments/);
+  const submit = { actions: [{ action: "a#save" }] };
+  assert.deepEqual(actionBindings({ kind: "form", submit }), submit.actions);
+  const registry = new ActionRegistry();
+  const define = (name, callerOrigins) => registry.register({ base: BASE, network: NETWORK },
+    { name, description: "d", inputSchema: { type: "object", properties: {} }, callerOrigins }, () => ({}));
+  define("any", ["*"]);
+  define("one", ["https://partner.example"]);
+  assert.throws(() => define("path", ["https://partner.example/page"]), /exact origins/);
+});
+
+test("private sly_data leaves only as allowed, and tools are routed by their kind", () => {
+  assert.deepEqual(redactSlyData({ token: "t" }), { token: "<redacted>" });
+  assert.deepEqual(filterSlyData({ a: 1, b: 2 }, ["a"]), { a: 1 });
+  assert.deepEqual(filterSlyData({ a: 1, b: 2 }, { a: true, b: false }), { a: 1 });
+  assert.equal(isMcpTool({ url: "https://tools.example" }), true);
+  assert.equal(parseExternalAgent("/partner").url, "/partner");
+  assert.equal(filterConfig({ llm_config: { model_name: '""' } }).llm_config.model_name, "");
+  const linked = new AgentNetwork({ link_slots: { partner: {} }, tools: [{ name: "a" }] }, "linked");
+  assert.equal(linked.classifyTool("partner").kind, "link");
+  const outward = new AgentNetwork({ tools: [{ name: "a", tools: ["/other", "https://tools.example/mcp"] }] }, "outward");
+  const { externals, mcps } = validateNetwork(outward);
+  assert.deepEqual({ externals, mcps }, { externals: ["/other"], mcps: ["https://tools.example/mcp"] });
 });
