@@ -1,0 +1,137 @@
+name: Check the checks
+
+# On a pull request: no new debt, no dead path in a document, short agent rules. On schedule: planted bugs, random input,
+# passed dates. Rules and how to pass: .github/checks/README.md.
+# The scheduled run blocks nothing. A red run opens one issue, the next red run edits it, a green run closes it. A green
+# run with nothing open publishes nothing. Budget: one job, 1 to 3 minutes. It starts no other workflow.
+on:
+  pull_request:
+  schedule:
+    - cron: "43 4 * * 1" # UTC
+  workflow_dispatch: {}
+
+concurrency:
+  group: check-the-checks-${{ github.event.pull_request.number || github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Check the checks
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # A pull request is checked out merged into its base: HEAD^1 is the base.
+          ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: This change
+        if: github.event_name == 'pull_request'
+        env:
+          CHECKS_BASE: HEAD^1
+        run: node .github/checks/checks.mjs change
+
+      - name: Is this a full run
+        id: full
+        if: ${{ !cancelled() }}
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ] || ! git diff --quiet HEAD^1 -- .github/checks .github/workflows/check-the-checks.yml; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        with:
+          bun-version: "1.5.0"
+
+      - name: Install
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        run: node .github/checks/checks.mjs setup
+
+      - name: The checks themselves
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        run: node --test .github/checks/checks.test.mjs
+
+      - name: Planted bugs
+        id: bugs
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        env:
+          CHECKS_REPORT: ${{ runner.temp }}/bugs.md
+        run: node .github/checks/checks.mjs bugs
+
+      - name: Random input
+        id: random
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        env:
+          PROPERTY_SEED: ${{ github.event_name == 'pull_request' && '20270101' || github.run_id }}
+          PROPERTY_RUNS: "20000"
+        run: |
+          set -o pipefail
+          node .github/checks/checks.mjs random 2>&1 | tee "$RUNNER_TEMP/random.log"
+
+      - name: Passed dates
+        id: dates
+        if: ${{ !cancelled() && steps.full.outputs.yes }}
+        run: |
+          set -o pipefail
+          node .github/checks/checks.mjs dates | tee "$RUNNER_TEMP/dates.md"
+
+      - name: Open or edit the issue on a red run, close it on a green one
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: checks-red
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BUGS: ${{ steps.bugs.outcome }}
+          RANDOM_INPUT: ${{ steps.random.outcome }}
+          DATES: ${{ steps.dates.outcome }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list -R "$REPO" --state open --label "$LABEL" --limit 1 --json number --jq '.[0].number // empty')
+          if [ "$BUGS$RANDOM_INPUT$DATES" = successsuccesssuccess ]; then
+            [ -n "$open" ] || exit 0
+            if gh issue view "$open" -R "$REPO" --json body --jq .body | grep -q PROPERTY_SEED=; then
+              echo "::notice::#$open holds a random input that failed. Close it by hand when the code is fixed."
+              exit 0
+            fi
+            gh issue close "$open" -R "$REPO" --comment "Green again: $RUN_URL"
+            exit 0
+          fi
+          body="$RUNNER_TEMP/body.md"
+          {
+            echo "Run: $RUN_URL"
+            echo "What to do: .github/checks/README.md"
+            if [ "$BUGS" != success ]; then
+              printf '\n## A bug planted on purpose was not caught\n\n'
+              if [ -s "$RUNNER_TEMP/bugs.md" ]; then cat "$RUNNER_TEMP/bugs.md"; else echo "The run did not finish. Read the log."; fi
+            fi
+            if [ "$RANDOM_INPUT" != success ]; then
+              printf '\n## A rule failed on random input\n\n~~~\n'
+              grep -E 'Fails for|PROPERTY_SEED=' "$RUNNER_TEMP/random.log" | cut -c1-400 | head -20 || echo "The run did not finish. Read the log."
+              printf '~~~\n'
+            fi
+            if [ "$DATES" != success ]; then
+              printf '\n## The date of temporary code passed\n\n'
+              cat "$RUNNER_TEMP/dates.md" || echo "The run did not finish. Read the log."
+            fi
+          } > "$body"
+          if [ -n "$open" ]; then
+            # Keep a random input that failed on an earlier run.
+            old=$(gh issue view "$open" -R "$REPO" --json body --jq .body | grep PROPERTY_SEED= || true)
+            if [ -n "$old" ]; then printf '\n## Random input that failed on earlier runs\n\n~~~\n%s\n~~~\n' "$old" >> "$body"; fi
+            gh issue edit "$open" -R "$REPO" --body-file "$body"
+          else
+            gh label create "$LABEL" -R "$REPO" --color B60205 --description "The scheduled check of the checks is red" 2>/dev/null || true
+            gh issue create -R "$REPO" --title "The scheduled check of the checks is red" --body-file "$body" --label "$LABEL"
+          fi

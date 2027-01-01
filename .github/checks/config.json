@@ -1,0 +1,4 @@
+{
+  "base": "main",
+  "setup": "pip install --quiet --break-system-packages pytest==9.2.0"
+}
