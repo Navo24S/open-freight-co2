@@ -10,9 +10,6 @@ const CODES = ["CN", "DE", "US", "US-EAST", "CA-WEST", "in", "ZA", "", "??", "__
 const shipment = (r) => {
   const mode = r.pick(Freight.MODES);
   const type = r.pick(Object.keys(Freight.TYPES[mode]));
-  // A part container with an unknown trade lane throws today. That is an open defect,
-  // so such a case gets two known countries until the defect is fixed.
-  const codes = mode === "Sea" && type === "LCL" ? ["CN", "DE"] : CODES;
   return {
     transport_mode: mode,
     shipping_type: type,
@@ -20,8 +17,8 @@ const shipment = (r) => {
     units: r.pick([undefined, 1, 2, 50, 0, -1, 1.5]),
     weight_kg: r.pick([undefined, r.int(1, 100000), 0, -5, "ten"]),
     distance_km: r.pick([undefined, r.int(1, 30000), r.int(1, 30000), 0, -1, "far"]),
-    from: r.pick(codes),
-    to: r.pick(codes),
+    from: r.pick(CODES),
+    to: r.pick(CODES),
   };
 };
 

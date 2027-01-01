@@ -337,3 +337,11 @@ test("private sly_data leaves only as allowed, and tools are routed by their kin
   const { externals, mcps } = validateNetwork(outward);
   assert.deepEqual({ externals, mcps }, { externals: ["/other"], mcps: ["https://tools.example/mcp"] });
 });
+
+test("a part container with an unknown trade lane gets the industry average", () => {
+  const lcl = { transport_mode: "Sea", shipping_type: "LCL", weight_kg: 1000, distance_km: 1000 };
+  const quote = Freight.quote({ ...lcl, to: "CN" });
+  assert.equal(quote.ok, true);
+  assert.equal(quote.co2e_kg, 7.17);
+  assert.match(quote.calculation, /7\.17 g/);
+});

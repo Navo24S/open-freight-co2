@@ -254,6 +254,11 @@ export class Freight {
       const f = DATA.factors[id];
       return { factor_id: id, label: f.label, g_per_unit: f.g, unit: `g CO2e / ${f.unit}`, source: f.src, assumption: f.assumption };
     }
+    // The engine names the industry average per tonne sea_container_teu_tkm. The table names it sea_container_tkm.
+    const average = /^(sea_container(?:_reefer)?)_teu_tkm$/.exec(id);
+    if (average) {
+      return { ...Freight.factor(`${average[1]}_tkm`), factor_id: id };
+    }
     const found = /^sea_lane_(.+)_(dry|reefer)(_tkm)?$/.exec(id);
     if (!found || !Object.hasOwn(DATA.container_trade_lanes, found[1])) {
       return null;
