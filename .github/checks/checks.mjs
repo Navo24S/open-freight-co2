@@ -317,18 +317,27 @@ export function commandFor(test) {
   return [...command.split(' '), `./${test}`]
 }
 
-function runTest(test, options = {}) {
+export function runTest(test, options = {}) {
   const [command, ...args] = commandFor(test)
   // A bug can turn a loop endless: a run past the limit is a failure, so the bug is caught.
+  // `node --test` starts each file in a process of its own. The limit stops only the parent,
+  // so the run gets its own process group and the whole group is stopped at the end.
   const run = spawnSync(command, args, {
     cwd: ROOT,
     stdio: 'ignore',
     timeout: 60_000,
     killSignal: 'SIGKILL',
+    detached: true,
     ...options,
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...CONFIG.env },
   })
   if (run.error?.code === 'ENOENT') throw new Error(`${command} is not installed`)
+  try {
+    process.kill(-run.pid, 'SIGKILL')
+  } catch (error) {
+    // ESRCH: nothing is left. EPERM: macOS says this for a group of ended processes.
+    if (error.code !== 'ESRCH' && error.code !== 'EPERM') throw error
+  }
   return run.status === 0
 }
 

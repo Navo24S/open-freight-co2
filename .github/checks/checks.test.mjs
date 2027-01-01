@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
 import { test } from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import {
   bare,
   deadPaths,
@@ -9,6 +14,7 @@ import {
   overdue,
   parseCatalog,
   plant,
+  runTest,
   untypedQueries,
 } from './checks.mjs'
 
@@ -96,4 +102,39 @@ test('bare keeps every position', () => {
   const source = "a('x') // y\n/* z\n */ b"
   assert.equal(bare(source).length, source.length)
   assert.equal(bare(source).split('\n').length, 3)
+})
+
+test('a test that never ends leaves no process behind', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'checks-'))
+  const pidFile = join(dir, 'pid')
+  const file = join(dir, 'endless.test.mjs')
+  writeFileSync(
+    file,
+    `import { writeFileSync } from 'node:fs'
+writeFileSync(${JSON.stringify(pidFile)}, String(process.pid))
+for (;;) {}
+`
+  )
+  const context = process.env.NODE_TEST_CONTEXT
+  // With this variable set, a nested `node --test` runs no file.
+  delete process.env.NODE_TEST_CONTEXT
+  let pid = 0
+  const alive = () => {
+    try {
+      return process.kill(pid, 0)
+    } catch {
+      return false
+    }
+  }
+  try {
+    const root = fileURLToPath(new URL('../../', import.meta.url))
+    assert.equal(runTest(relative(root, file), { timeout: 5000 }), false)
+    pid = Number(readFileSync(pidFile, 'utf8'))
+    for (let i = 0; i < 20 && alive(); i++) await sleep(100)
+    assert.equal(alive(), false, `process ${pid} still runs`)
+  } finally {
+    if (context !== undefined) process.env.NODE_TEST_CONTEXT = context
+    if (pid > 0 && alive()) process.kill(pid, 'SIGKILL')
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
