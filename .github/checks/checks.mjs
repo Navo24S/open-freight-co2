@@ -329,7 +329,7 @@ export function runTest(test, options = {}) {
     killSignal: 'SIGKILL',
     detached: true,
     ...options,
-    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...CONFIG.env },
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...CONFIG.env, ...options.env },
   })
   if (run.error?.code === 'ENOENT') throw new Error(`${command} is not installed`)
   try {

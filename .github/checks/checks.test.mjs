@@ -115,9 +115,8 @@ writeFileSync(${JSON.stringify(pidFile)}, String(process.pid))
 for (;;) {}
 `
   )
-  const context = process.env.NODE_TEST_CONTEXT
   // With this variable set, a nested `node --test` runs no file.
-  delete process.env.NODE_TEST_CONTEXT
+  const env = { NODE_TEST_CONTEXT: undefined }
   let pid = 0
   const alive = () => {
     try {
@@ -128,12 +127,11 @@ for (;;) {}
   }
   try {
     const root = fileURLToPath(new URL('../../', import.meta.url))
-    assert.equal(runTest(relative(root, file), { timeout: 5000 }), false)
+    assert.equal(runTest(relative(root, file), { timeout: 5000, env }), false)
     pid = Number(readFileSync(pidFile, 'utf8'))
     for (let i = 0; i < 20 && alive(); i++) await sleep(100)
     assert.equal(alive(), false, `process ${pid} still runs`)
   } finally {
-    if (context !== undefined) process.env.NODE_TEST_CONTEXT = context
     if (pid > 0 && alive()) process.kill(pid, 'SIGKILL')
     rmSync(dir, { recursive: true, force: true })
   }
